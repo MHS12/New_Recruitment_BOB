@@ -34,6 +34,7 @@ import ScheduleInterviews from "../modules/interviews/ScheduleInterviews";
 
 import UnauthorizedPage from "./UnauthorizedPage"
 import PrivilegeRoute from "./PrivilegeRoute";
+import AuthCallback from "../modules/auth/pages/AuthCallback";
 // Lazy loaded components
 const Layout = React.lazy(() => import("../shared/components/Layout"));
 
@@ -53,11 +54,12 @@ const AppRoutes = () => {
   return (
     <Suspense fallback={<Loading />}>
       <Routes>
+        <Route path="/auth/callback" element={<AuthCallback />} />
         {/* Public */}
         <Route path="/unauthorized" element={<UnauthorizedPage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
-
+        
         {/* Root redirect: go to dashboard if authed, else login */}
         <Route path="/" element={<Navigate to="/login" />} />
         {/* Protected routes */}

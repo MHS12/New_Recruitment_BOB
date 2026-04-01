@@ -6,16 +6,19 @@ import pana from "../../../assets/pana.png";
 import BobLogo from "../../../assets/bob-logo1.jpg";
 import { useDispatch } from 'react-redux';
 import { setUser, setAuthUser, setPrivileges } from '../../../app/providers/userSlice';
-import loginApi from "../services/loginService";
+import loginApi, { handlePrivileges } from "../services/loginService";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
 import { mapAuthApiToState } from "../mappers/auth.mapper";
 import { mapUserApiToState } from "../mappers/user.mapper";
 
 import { toast } from "react-toastify";
+import { useMsal } from "@azure/msal-react";
+import { loginRequest } from "../services/msalConfig";
 
 
 const Login = () => {
+  const { instance } = useMsal();
   const dispatch = useDispatch();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -49,85 +52,27 @@ const Login = () => {
       }
 
       // Normal login
-      dispatch(
-        setAuthUser(
-          mapAuthApiToState(authApiRes)
-        )
-      );
+    dispatch(
+      setAuthUser({
+        ...mapAuthApiToState(authApiRes),
+        client: "recruiter",
+      })
+    );
 
-      dispatch(setPrivileges(authApiRes.preveileges));
+     await handlePrivileges(dispatch, navigate);
 
-      const userApiRes = await loginApi.getRecruiterDetails(email);
-      dispatch(
-        setUser(
-          mapUserApiToState(userApiRes)
-        )
-      );
-
-      // const role = userApiRes?.role?.trim().toLowerCase();
-
-      // if (role === "admin") {
-      //   navigate("/users", { replace: true });
-
-      // } else if (role === "l1" || role === "l2") {
-      //   navigate("/requisition-requests", { replace: true });
-
-      // } else if (role === "zonal_hr") {
-      //   navigate("/candidate-verification", { replace: true });
-
-      // } else if (role === "interviewer") {
-      //   navigate("/candidate-interviewer", { replace: true });
-
-      // } else if (role === "recruiter") {
-      //   navigate("/job-posting", { replace: true });
-
-      // } else {
-      //   navigate("/login", { replace: true });
-      // }
-      // {
-      //   "Admin": false,
-      //   "Verification": false,
-      //   "JobPostings": false,
-      //   "Candidate Pool": false,
-      //   "Interview Pool": false,
-      //   "Offer Pool": false,
-      //   "Compensation Pool": false,
-      //   "Committee Management": false,
-      //   "Interview": false
-      // }
-      const privileges = authApiRes.preveileges || {};
-
-
-      if (privileges.Admin) {
-        navigate("/users", { replace: true });
-
-      } else if (privileges["JobPostings"]) {
-        navigate("/job-posting", { replace: true });
-
-      } else if (privileges["Candidate Pool"] || privileges["Compensation Pool"]) {
-        navigate("/candidate-workflow", { replace: true });
-
-      } else if (privileges.Verification) {
-        navigate("/candidate-verification", { replace: true });
-
-      } else if (privileges.Interview) {
-        navigate("/candidate-interviewer", { replace: true });
-
-      } else if (privileges["Committee Management"]) {
-        navigate("/interviewpanel", { replace: true });
-
-      } else if (privileges["Requisition Approval"]) {
-        navigate("/requisition-requests", { replace: true });
-      }
-      else {
-        toast.error("No access assigned to this user");
-      }
-
-    } catch (err) {
+   } catch (err) {
       const errorData = err.response?.data;
       toast.error(errorData?.error_description || "Login failed");
     }
   };
+
+  const handleLoginMicrsoft = ()=>{
+    
+    console.log("Login clicked");
+    instance.loginRedirect(loginRequest);
+  }
+
 
 
   const handleResendVerification = async () => {
@@ -153,7 +98,7 @@ const Login = () => {
           <img src={BobLogo} alt="Logo" />
           <h4>Recruitment Tracking System</h4>
         </div>
-
+        {process.env.REACT_APP_PUBLIC_APP_ENV === 'dev' && (
         <form className="login_form" onSubmit={handleLogin}>
           <label>Email Id:</label>
           <input
@@ -223,9 +168,10 @@ const Login = () => {
           <p className="register-link">
             Forgot Password? <Link to="/forgot-password">Click here</Link>
           </p>
+        </form>)}
 
+          <button onClick={handleLoginMicrsoft}>login With Microsoft</button>
 
-        </form>
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import { nodeApi, api} from "../../../core/service/apiService";
+import { nodeApi, api, getClient} from "../../../core/service/apiService";
  
 const candidateWorkflowServices = {
   /* Users (Node API) */
@@ -46,7 +46,7 @@ getInterviewCandidates: (payload) => {
     payload,
     {
       headers: {
-        "X-Client": "recruiter"
+        "X-Client": getClient
       }
     }
   );
@@ -56,7 +56,7 @@ getPanelScores: (scheduledInterviewId) => {
     `/recruiter/interview-pool/get-panel-scores/${scheduledInterviewId}`,
     {
       headers: {
-        "X-Client": "recruiter"
+        "X-Client": getClient
       }
     }
   );

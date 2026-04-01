@@ -1,6 +1,7 @@
 import React from "react";
 import { Navigate } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { handlePrivileges } from "../modules/auth/services/loginService";
 
 const PrivilegeRoute = ({ children, privilege, privilegesRequired }) => {
    const privileges = useSelector((state) => state.user?.privileges);

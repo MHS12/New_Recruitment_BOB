@@ -1,5 +1,5 @@
 // src/services/masterApiService.js
-import { apis, nodeApi } from "../../../core/service/apiService"; // reuse axios instances + interceptors
+import { apis, nodeApi, getClient } from "../../../core/service/apiService"; // reuse axios instances + interceptors
 
 const masterApiService = {
   /* Users (Node API) */
@@ -294,7 +294,7 @@ const masterApiService = {
     },
     {
       headers: {
-        "X-Client": "recruiter",
+        "X-Client": getClient,
       },
     }
   );

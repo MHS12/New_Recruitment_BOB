@@ -2,7 +2,11 @@
 import axios from "axios";
 import { store } from "../../store";
 import { clearUser } from "../../app/providers/userSlice";
+import { PublicClientApplication } from "@azure/msal-browser";
+import { msalConfig,apiRequest } from "../../modules/auth/services/msalConfig";
 
+
+const msalInstance = new PublicClientApplication(msalConfig);
 /* ---------------------------
    Constants & ENV
 --------------------------- */
@@ -49,6 +53,11 @@ function decodeJWT(token) {
     return null;
   }
 }
+function getClient(){
+  const client = store.getState()?.user?.authUser?.client;
+  if(!client) return null;
+  return client;
+}
 
 function getToken() {
   const token = store.getState()?.user?.authUser?.access_token;
@@ -65,13 +74,37 @@ function getToken() {
   return token;
 }
 
+async function getAzureToken() {
+  try {
+    const accounts = msalInstance.getAllAccounts();
+    if (!accounts.length) return null;
+
+    const account =
+      msalInstance.getActiveAccount() || accounts[0];
+
+    if (!account) return null;
+
+    const response = await msalInstance.acquireTokenSilent({
+      ...apiRequest,
+      account,
+    });
+
+    return response.accessToken;
+
+  } catch (error) {
+    console.error("Azure token error", error);
+    return null;
+  }
+}
+
 /* ---------------------------
    Auth Header Helper
 --------------------------- */
 const addAuthHeader = (config) => {
   const token = getToken();
+  const client = getClient();
   if (token) config.headers.Authorization = `Bearer ${token}`;
-  config.headers["X-Client"] = "recruiter";
+  if (client) config.headers["X-Client"] = client;
   return config;
 };
 
@@ -191,7 +224,8 @@ export {
   apis,
   candidateApi,
   nodeApi,
-  masterDropdownApi
+  masterDropdownApi,
+  getClient
 };
 
 export default {
@@ -200,5 +234,6 @@ export default {
   apis,
   candidateApi,
   nodeApi,
-  masterDropdownApi
+  masterDropdownApi,
+  getClient
 };
